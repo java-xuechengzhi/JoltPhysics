@@ -8,26 +8,24 @@
 
 ## 工程位置
 
-- DevEco 工程：`D:/git3/JoltPhysicsSamplesOHOS`（用 DevEco Studio 打开）
-- 已签名 HAP：`entry/build/default/outputs/default/entry-default-signed.hap`（33 MB）
-- 原生库源码适配：`D:/git3/JoltPhysics/`（已修改，见下）
-- OHOS 构建脚本：`D:/git3/JoltPhysics/Build/OHOS/CMakeLists.txt` + `ohos_napi.cpp`
+本目录 `Build/OHOS/DevEcoProject/` 就是完整的 DevEco Studio 工程，直接用 DevEco Studio 打开即可。它自包含：
 
-## 目录结构
-
-- `entry/libs/arm64-v8a/libsamples.so`：完整 Samples 原生库（真机）
-- `entry/libs/x86_64/libsamples.so`：完整 Samples 原生库（模拟器）
+- `entry/src/main/cpp/libs/<abi>/*.a`：预编译好的原生静态库（arm64-v8a 真机 + x86_64 模拟器），**已随仓库提交**
+- `entry/src/main/cpp/include/`：Jolt + TestFramework 头文件
 - `entry/src/main/resources/rawfile/Assets/`：字体、UI、模型、赛道等素材
 - `entry/src/main/resources/rawfile/Jolt/Shaders/`：Vulkan 预编译 shader（.spv）
 - `entry/src/main/ets/pages/Index.ets`：XComponent 承载界面
 
-## 运行方式
+源码适配在仓库的 `Jolt/`、`TestFramework/`、`Samples/` 中；OHOS 交叉编译脚本在 `Build/OHOS/CMakeLists.txt` + `ohos_napi.cpp`。
 
-1. DevEco Studio 打开本工程，连接鸿蒙 7 设备或模拟器
-2. 点击运行；默认进入示例菜单
-3. 界面上用**下拉框**选择场景（145 个，自动生成），点「启动」进入；点「退出」后可换场景再启动
+## 运行方式（拉下来就能跑）
 
-操作：单指旋转/点击，长按拖拽物体，双指拖动平移，双指点击返回菜单。
+1. 用 DevEco Studio（API 26 / HarmonyOS 7）打开本目录 `Build/OHOS/DevEcoProject`
+2. **自动签名**：File → Project Structure → Signing Configs，勾选 `Automatically generate signature`，用华为账号登录（工程里的 signingConfigs 为空，需在 DevEco 里生成一次本机证书）
+3. 连接鸿蒙 7 设备或模拟器，点运行
+4. 界面上用**下拉框**选择场景（145 个），点「启动」进入；想换场景直接选新的再点「启动」（会自动切换）
+
+操作：单指旋转/点击，长按拖拽物体，双指拖动平移，双指捏合缩放，双指点击返回菜单；顶部按钮有暂停/单步/重置/菜单。
 
 ## 对 Jolt 源码做的改动（均为新增 OHOS 分支，不影响原平台）
 

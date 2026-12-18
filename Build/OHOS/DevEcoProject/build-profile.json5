@@ -1,24 +1,9 @@
 {
   "app": {
-    "signingConfigs": [
-      {
-        "name": "default",
-        "type": "HarmonyOS",
-        "material": {
-          "certpath": "C:/Users/xuechengzhi/.ohos/config/default_MyApplication_x1Qbo6bVdutULxRTYJCLq8sEKBPlUcuT9KBLcRGPiT4=.cer",
-          "keyAlias": "debugKey",
-          "keyPassword": "0000001BD72E18D376C5A88B468E5B24701DF92657667C3E1ABB8E9D3BDC1E73A690E43E4455EDDE4654E1",
-          "profile": "C:/Users/xuechengzhi/.ohos/config/default_MyApplication_x1Qbo6bVdutULxRTYJCLq8sEKBPlUcuT9KBLcRGPiT4=.p7b",
-          "signAlg": "SHA256withECDSA",
-          "storeFile": "C:/Users/xuechengzhi/.ohos/config/default_MyApplication_x1Qbo6bVdutULxRTYJCLq8sEKBPlUcuT9KBLcRGPiT4=.p12",
-          "storePassword": "0000001BA3FC0A12B28D947EBF6D8664F8A75FCD8E3DAB8769A1D248FBD30614AD01A9C626AA39C86C2B38"
-        }
-      }
-    ],
+    "signingConfigs": [],
     "products": [
       {
         "name": "default",
-        "signingConfig": "default",
         "compatibleSdkVersion": "26.0.0",
         "targetSdkVersion": "26.0.0",
         "runtimeOS": "HarmonyOS"
