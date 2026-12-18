@@ -1,0 +1,11 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "Jolt Physics Samples - full port to HarmonyOS",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "libsamples.so": "file:./src/main/cpp/types/libsamples"
+  }
+}

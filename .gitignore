@@ -14,3 +14,8 @@
 *.dxil
 *.metallib
 /Assets/*.hair
+
+# HarmonyOS (OHOS) port build outputs
+Build/OHOS/build_*/
+Build/OHOS_arm64/
+Build/OHOS_x86_64/

@@ -392,6 +392,9 @@ elseif (ANDROID)
 	# Android configuration, the samples are a shared library that is loaded by NativeActivity
 	add_library(Samples SHARED ${SAMPLES_SRC_FILES})
 	target_link_options(Samples PRIVATE "-uANativeActivity_onCreate")
+elseif (OHOS)
+	# HarmonyOS configuration: the samples are a shared library loaded through NAPI
+	add_library(Samples SHARED ${SAMPLES_SRC_FILES} ${OHOS_NAPI_BRIDGE})
 else()
 	add_executable(Samples ${SAMPLES_SRC_FILES})
 endif()

@@ -31,6 +31,9 @@ JPH_SUPPRESS_WARNINGS_STD_BEGIN
 #elif defined(JPH_PLATFORM_ANDROID)
 	#include <vulkan/vulkan_android.h>
 	#include <Window/ApplicationWindowAndroid.h>
+#elif defined(JPH_PLATFORM_OHOS)
+	#include <vulkan/vulkan_ohos.h>
+	#include <Window/ApplicationWindowOHOS.h>
 #endif
 JPH_SUPPRESS_WARNINGS_STD_END
 
@@ -44,6 +47,9 @@ RendererVK::~RendererVK()
 {
 #ifdef JPH_PLATFORM_ANDROID
 	static_cast<ApplicationWindowAndroid *>(mWindow)->SetSurfaceCallback({});
+#endif
+#ifdef JPH_PLATFORM_OHOS
+	static_cast<ApplicationWindowOHOS *>(mWindow)->SetSurfaceCallback({});
 #endif
 
 	mVkDeviceWaitIdle(mDevice);
@@ -139,6 +145,12 @@ void RendererVK::CreateSurface()
 	surface_create_info.sType = VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR;
 	surface_create_info.window = static_cast<ApplicationWindowAndroid *>(mWindow)->GetNativeWindow();
 	FatalErrorIfFailed(vkCreateAndroidSurfaceKHR(mInstance, &surface_create_info, nullptr, &mSurface));
+#elif defined(JPH_PLATFORM_OHOS)
+	PFN_vkCreateSurfaceOHOS vkCreateSurfaceOHOS = reinterpret_cast<PFN_vkCreateSurfaceOHOS>(reinterpret_cast<void *>(mVkGetInstanceProcAddr(mInstance, "vkCreateSurfaceOHOS")));
+	VkSurfaceCreateInfoOHOS surface_create_info = {};
+	surface_create_info.sType = VK_STRUCTURE_TYPE_SURFACE_CREATE_INFO_OHOS;
+	surface_create_info.window = static_cast<ApplicationWindowOHOS *>(mWindow)->GetNativeWindow();
+	FatalErrorIfFailed(vkCreateSurfaceOHOS(mInstance, &surface_create_info, nullptr, &mSurface));
 #endif
 }
 
@@ -467,6 +479,25 @@ void RendererVK::Initialize(ApplicationWindow *inWindow)
 		}
 	});
 #endif
+#ifdef JPH_PLATFORM_OHOS
+	// On OHOS the XComponent native window is destroyed/recreated (e.g. when backgrounded), so recreate the surface
+	static_cast<ApplicationWindowOHOS *>(mWindow)->SetSurfaceCallback([this](bool inAvailable) {
+		mVkDeviceWaitIdle(mDevice);
+		DestroySwapChain();
+		if (mSurface != VK_NULL_HANDLE)
+		{
+			mVkDestroySurfaceKHR(mInstance, mSurface, nullptr);
+			mSurface = VK_NULL_HANDLE;
+		}
+		mSubOptimalSwapChain = false;
+
+		if (inAvailable && static_cast<ApplicationWindowOHOS *>(mWindow)->GetNativeWindow() != nullptr)
+		{
+			CreateSurface();
+			CreateSwapChain(mPhysicalDevice);
+		}
+	});
+#endif
 }
 
 void RendererVK::GetInstanceExtensions(Array<const char *> &outExtensions)
@@ -479,6 +510,8 @@ void RendererVK::GetInstanceExtensions(Array<const char *> &outExtensions)
 	outExtensions.push_back(VK_EXT_METAL_SURFACE_EXTENSION_NAME);
 #elif defined(JPH_PLATFORM_ANDROID)
 	outExtensions.push_back(VK_KHR_ANDROID_SURFACE_EXTENSION_NAME);
+#elif defined(JPH_PLATFORM_OHOS)
+	outExtensions.push_back(VK_OHOS_SURFACE_EXTENSION_NAME);
 #endif
 }
 
@@ -552,8 +585,12 @@ void RendererVK::CreateSwapChain(VkPhysicalDevice inDevice)
 	// Determine swap chain extent
 	VkSurfaceCapabilitiesKHR capabilities;
 	mVkGetPhysicalDeviceSurfaceCapabilitiesKHR(inDevice, mSurface, &capabilities);
-#ifdef JPH_PLATFORM_ANDROID
+#if defined(JPH_PLATFORM_ANDROID) || defined(JPH_PLATFORM_OHOS)
+	#ifdef JPH_PLATFORM_ANDROID
 	const ApplicationWindowAndroid *window = static_cast<const ApplicationWindowAndroid *>(mWindow);
+	#else
+	const ApplicationWindowOHOS *window = static_cast<const ApplicationWindowOHOS *>(mWindow);
+	#endif
 	mSwapChainExtent = { uint32(window->GetSurfaceWidth()), uint32(window->GetSurfaceHeight()) };
 #else
 	mSwapChainExtent = capabilities.currentExtent;
@@ -591,7 +628,7 @@ void RendererVK::CreateSwapChain(VkPhysicalDevice inDevice)
 		swapchain_create_info.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
 	}
 	swapchain_create_info.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
-#ifdef JPH_PLATFORM_ANDROID
+#if defined(JPH_PLATFORM_ANDROID) || defined(JPH_PLATFORM_OHOS)
 	// We don't rotate the image ourselves, let the compositor do it
 	swapchain_create_info.preTransform = (capabilities.supportedTransforms & VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR) != 0? VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR : capabilities.currentTransform;
 #else

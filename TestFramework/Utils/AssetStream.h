@@ -13,6 +13,10 @@ struct AAssetManager;
 struct AAsset;
 #endif
 
+#ifdef JPH_PLATFORM_OHOS
+extern "C" void JPH_OHOS_SetAssetsBasePath(const char *inPath);
+#endif
+
 /// An istream interface that reads data from a file in the Assets folder
 class AssetStream
 {
@@ -28,6 +32,13 @@ public:
 	/// Set the asset manager that is used to read files from the APK
 	static void		sSetAssetManager(AAssetManager *inAssetManager);
 #endif
+
+	#ifdef JPH_PLATFORM_OHOS
+	/// Set the path to the assets folder (OHOS: assets are extracted to the app sandbox at startup)
+	/// Implemented as a plain C function to avoid touching JPH::String (and its custom
+	/// allocator) from the UI thread before RegisterDefaultAllocator() has run.
+	static void		sSetAssetsBasePath(const String &inPath)	{ JPH_OHOS_SetAssetsBasePath(inPath.c_str()); }
+	#endif
 
 	/// Get the path to the assets folder
 	static String	sGetAssetsBasePath();
@@ -57,4 +68,5 @@ private:
 #else
 	std::ifstream	mStream;
 #endif
+
 };

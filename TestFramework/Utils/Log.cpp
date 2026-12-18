@@ -8,6 +8,13 @@
 #ifdef JPH_PLATFORM_ANDROID
 	#include <android/log.h>
 #endif
+#ifdef JPH_PLATFORM_OHOS
+	#include <hilog/log.h>
+	#undef LOG_DOMAIN
+	#undef LOG_TAG
+	#define LOG_DOMAIN 0x3200
+	#define LOG_TAG "Jolt"
+#endif
 
 // Trace to TTY
 void TraceImpl(const char *inFMT, ...)
@@ -26,6 +33,9 @@ void TraceImpl(const char *inFMT, ...)
 #elif defined(JPH_PLATFORM_ANDROID)
 	// Log to logcat
 	__android_log_write(ANDROID_LOG_INFO, "Jolt", buffer);
+#elif defined(JPH_PLATFORM_OHOS)
+	// Log to hilog
+	OH_LOG_INFO(LOG_APP, "%{public}s", buffer);
 #else
 	// Log to the console
 	printf("%s\n", buffer);

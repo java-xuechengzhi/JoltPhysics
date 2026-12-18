@@ -48,6 +48,30 @@ int __cdecl main(int inArgC, char **inArgV)																	\
 	return 0;																								\
 }
 
+#elif defined(JPH_PLATFORM_OHOS)
+
+#include <Window/ApplicationWindowOHOS.h>
+#include <Utils/AssetStream.h>
+
+// The HarmonyOS app does not have a classic main(). The NAPI layer starts a
+// native thread that calls ohos_samples_main() with the command line taken
+// from the ArkTS side. SamplesApp itself is unchanged.
+#define ENTRY_POINT(AppName, RegisterAllocator)																\
+																											\
+extern "C" void ohos_samples_main(const char *inCommandLine)												\
+{																											\
+	RegisterAllocator();																					\
+																											\
+	JPH_PROFILE_START("Main");																				\
+																											\
+	{																										\
+		AppName app(inCommandLine);																			\
+		app.Run();																							\
+	}																										\
+																											\
+	JPH_PROFILE_END();																						\
+}
+
 #elif defined(JPH_PLATFORM_ANDROID)
 
 #include <Window/ApplicationWindowAndroid.h>

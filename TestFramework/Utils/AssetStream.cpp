@@ -8,6 +8,9 @@
 
 JPH_SUPPRESS_WARNINGS_STD_BEGIN
 #include <filesystem>
+#ifdef JPH_PLATFORM_OHOS
+#include <cstring>
+#endif
 #ifdef JPH_PLATFORM_LINUX
 #include <unistd.h>
 #endif
@@ -111,6 +114,25 @@ String AssetStream::sGetAssetsBasePath()
 
 #else
 
+#ifdef JPH_PLATFORM_OHOS
+
+// Plain char buffer + extern "C" setter: safe to call from the UI thread before
+// Jolt's default allocator is registered (JPH::String would crash there).
+static char sAssetsBasePathBuffer[1024] = { 0 };
+
+extern "C" void JPH_OHOS_SetAssetsBasePath(const char *inPath)
+{
+	strncpy(sAssetsBasePathBuffer, inPath, sizeof(sAssetsBasePathBuffer) - 1);
+	sAssetsBasePathBuffer[sizeof(sAssetsBasePathBuffer) - 1] = 0;
+}
+
+String AssetStream::sGetAssetsBasePath()
+{
+	return String(sAssetsBasePathBuffer);
+}
+
+#else
+
 String AssetStream::sGetAssetsBasePath()
 {
 	static String result = []() {
@@ -159,5 +181,7 @@ AssetStream::AssetStream(const char *inFileName, std::ios_base::openmode inOpenM
 	if (!mStream.is_open())
 		FatalError("Failed to open file %s", inFileName);
 }
+
+#endif // JPH_PLATFORM_OHOS
 
 #endif

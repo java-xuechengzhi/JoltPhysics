@@ -34,6 +34,9 @@ public:
 	virtual float					GetPanDX() const					{ return 0.0f; }
 	virtual float					GetPanDY() const					{ return 0.0f; }
 
+	/// Two finger pinch zoom since the last poll (in points / density independent pixels). Positive = zoom in.
+	virtual float					GetZoom() const						{ return 0.0f; }
+
 	virtual void					HideCursor() = 0;
 	virtual void					ShowCursor() = 0;
 };

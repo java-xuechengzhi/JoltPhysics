@@ -10,7 +10,7 @@
 JPH_SUPPRESS_WARNINGS_STD_BEGIN
 #ifdef JPH_PLATFORM_WINDOWS
 	// We include windows.h in the cpp file, the semaphore itself is a void pointer
-#elif defined(JPH_PLATFORM_LINUX) || defined(JPH_PLATFORM_ANDROID) || defined(JPH_PLATFORM_BSD) || defined(JPH_PLATFORM_WASM)
+#elif defined(JPH_PLATFORM_LINUX) || defined(JPH_PLATFORM_ANDROID) || defined(JPH_PLATFORM_OHOS) || defined(JPH_PLATFORM_BSD) || defined(JPH_PLATFORM_WASM)
 	#include <semaphore.h>
 	#define JPH_USE_PTHREADS
 #elif defined(JPH_PLATFORM_MACOS) || defined(JPH_PLATFORM_IOS)

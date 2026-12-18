@@ -35,6 +35,10 @@
 	#include <Input/Android/KeyboardAndroid.h>
 	#include <Input/Android/MouseAndroid.h>
 	#include <Window/ApplicationWindowAndroid.h>
+#elif defined(JPH_PLATFORM_OHOS)
+	#include <Input/OHOS/KeyboardOHOS.h>
+	#include <Input/OHOS/MouseOHOS.h>
+	#include <Window/ApplicationWindowOHOS.h>
 #elif defined(JPH_PLATFORM_WASM)
 	#include <Input/Web/KeyboardWeb.h>
 	#include <Input/Web/MouseWeb.h>
@@ -51,7 +55,7 @@ JPH_GCC_SUPPRESS_WARNING("-Wswitch")
 #if defined(JPH_PLATFORM_IOS) || defined(JPH_PLATFORM_ANDROID)
 	static constexpr float cDefaultUIScale = 3.0f; // Scale up the UI on mobile devices so that it is easier to touch
 #else
-	static constexpr float cDefaultUIScale = 1.0f;
+	static constexpr float cDefaultUIScale = 1.0f; // OHOS: 1.0, matches the PC layout (3.0 makes text overlap on phones)
 #endif
 
 // Distance that the camera moves per point / density independent pixel that two fingers are dragged over a touch screen (before applying the world scale)
@@ -108,6 +112,8 @@ Application::Application(const char *inApplicationName, [[maybe_unused]] const S
 		mWindow = new ApplicationWindowIOS;
 	#elif defined(JPH_PLATFORM_ANDROID)
 		mWindow = new ApplicationWindowAndroid;
+	#elif defined(JPH_PLATFORM_OHOS)
+		mWindow = new ApplicationWindowOHOS;
 	#elif defined(JPH_PLATFORM_WASM)
 		mWindow = new ApplicationWindowWeb;
 	#else
@@ -148,6 +154,8 @@ Application::Application(const char *inApplicationName, [[maybe_unused]] const S
 		mKeyboard = new KeyboardMacOS;
 	#elif defined(JPH_PLATFORM_ANDROID)
 		mKeyboard = new KeyboardAndroid;
+	#elif defined(JPH_PLATFORM_OHOS)
+		mKeyboard = new KeyboardOHOS;
 	#elif defined(JPH_PLATFORM_WASM)
 		mKeyboard = new KeyboardWeb;
 	#else
@@ -164,6 +172,8 @@ Application::Application(const char *inApplicationName, [[maybe_unused]] const S
 		mMouse = new MouseMacOS;
 	#elif defined(JPH_PLATFORM_ANDROID)
 		mMouse = new MouseAndroid;
+	#elif defined(JPH_PLATFORM_OHOS)
+		mMouse = new MouseOHOS;
 	#elif defined(JPH_PLATFORM_WASM)
 		mMouse = new MouseWeb;
 	#else
@@ -434,6 +444,11 @@ void Application::UpdateCamera(float inDeltaTime)
 	// Two finger drag on a touch screen: The scene follows the fingers (dragging down pulls the scene towards you so moves forward, dragging right moves left)
 	float pan_scale = cTouchPanDistance * GetWorldScale();
 	mLocalCamera.mPos += pan_scale * (mMouse->GetPanDY() * mLocalCamera.mForward - mMouse->GetPanDX() * right);
+
+	// Two finger pinch: move the camera along the view direction (zoom in/out)
+	float zoom = mMouse->GetZoom();
+	if (zoom != 0.0f)
+		mLocalCamera.mPos += zoom * cTouchPanDistance * 4.0f * GetWorldScale() * mLocalCamera.mForward;
 
 	// Forward
 	float heading, pitch;

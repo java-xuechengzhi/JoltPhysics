@@ -175,6 +175,21 @@ if (NOT CROSS_COMPILE_ARM AND (JPH_USE_VK OR JPH_USE_DX12 OR JPH_USE_MTL OR JPH_
 		)
 	endif()
 
+	if (OHOS)
+		# HarmonyOS source files
+		set(TEST_FRAMEWORK_SRC_FILES
+			${TEST_FRAMEWORK_SRC_FILES}
+			${TEST_FRAMEWORK_ROOT}/Input/OHOS/KeyboardOHOS.cpp
+			${TEST_FRAMEWORK_ROOT}/Input/OHOS/KeyboardOHOS.h
+			${TEST_FRAMEWORK_ROOT}/Input/OHOS/MouseOHOS.cpp
+			${TEST_FRAMEWORK_ROOT}/Input/OHOS/MouseOHOS.h
+			${TEST_FRAMEWORK_ROOT}/Utils/AssetStream.cpp
+			${TEST_FRAMEWORK_ROOT}/Utils/Log.cpp
+			${TEST_FRAMEWORK_ROOT}/Window/ApplicationWindowOHOS.cpp
+			${TEST_FRAMEWORK_ROOT}/Window/ApplicationWindowOHOS.h
+		)
+	endif()
+
 	if (EMSCRIPTEN)
 		# Web browser source files
 		set(TEST_FRAMEWORK_SRC_FILES
@@ -401,6 +416,10 @@ if (NOT CROSS_COMPILE_ARM AND (JPH_USE_VK OR JPH_USE_DX12 OR JPH_USE_MTL OR JPH_
 	if (ANDROID)
 		# Android configuration (the native app glue is expected to be in the include path)
 		target_link_libraries(TestFramework LINK_PUBLIC Jolt android log)
+	endif()
+	if (OHOS)
+		# HarmonyOS configuration: Vulkan, native window, NAPI and hilog
+		target_link_libraries(TestFramework LINK_PUBLIC Jolt vulkan native_window ace_napi.z hilog_ndk.z)
 	endif()
 	if (APPLE)
 		if (IOS)
